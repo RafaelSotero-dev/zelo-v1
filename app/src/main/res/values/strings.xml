@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">Zelo</string>
+    <string name="preview_title">Prévia do Zelo</string>
+    <string name="preview_notice">Demonstração visual — sem proteção ou gestão de dispositivos.</string>
+    <string name="preview_phone">Telefone</string>
+    <string name="preview_messages">Mensagens</string>
+    <string name="preview_camera">Câmera</string>
+    <string name="preview_gallery">Galeria</string>
+    <string name="preview_emergency">Emergência (prévia)</string>
+</resources>
