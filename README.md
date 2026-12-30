@@ -1,2 +1,20 @@
-# zelo-v1
-Zelo MVP para Android 15 ou superior
+# Zelo
+
+Launcher Android acessível e previsível para idosos e pessoas que precisam de
+uma tela simples, com apps escolhidos pelo cuidador e proteção contra saídas
+acidentais. É um APK, não um sistema operacional/ROM; não há versão iOS,
+anúncios, assinatura ou promessa de resistência a ataques deliberados.
+
+O projeto começa do zero. Nenhuma funcionalidade está implementada ou deve ser
+considerada entregue. Requisitos, sequência e aceite estão em
+[docs/PLANO.md](docs/PLANO.md); arquitetura e limites em
+[docs/DESIGN.md](docs/DESIGN.md); processo de contribuição em
+[docs/FLUXO.md](docs/FLUXO.md).
+
+Alvo inicial: Android 15 (API 35), `minSdk` 35, e somente API 35 homologada.
+Não há CI implantada nem obrigação de executar build, testes, lint ou emulador
+localmente. Provas comportamentais executáveis devem ocorrer em checks remotos
+aplicáveis da futura CI GitHub, em AVD descartável API 35. Nunca execute
+chamadas reais de emergência nem use aparelho pessoal para provas de gestão.
+
+Licença: GPL-3.0-or-later.
