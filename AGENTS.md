@@ -62,7 +62,9 @@ recuperar perfil e testar saída documentada (F4/F6).
   conforme seu escopo e dependências.
 - QA é independente de implementação: revisa a entrega por SHA e aceite sem
   executar testes localmente, conduz o PR e só integra após checks remotos
-  aplicáveis verdes. Não integrar neste bootstrap sem instrução do PM.
+  aplicáveis verdes. Segue `.opencode/skills/zelo-pr/SKILL.md`, procedimento
+  autocontido que usa Git/GitHub diretamente, sem scripts/CI de outro
+  repositório.
 - Código, manifest, configuração, testes e histórico são fonte da verdade.
   Quando divergirem do aceite ou faltar evidência, documente a lacuna e consulte
   PM; não invente comportamento nem reduza aceite para passar.
@@ -72,9 +74,9 @@ recuperar perfil e testar saída documentada (F4/F6).
   compartilhe worktree entre implementadores ou integre diretamente na main.
   Testes, revisão e correções auxiliares pertencem à worktree da mesma task,
   com um escritor por vez.
-- QA é responsável por revisão/aceite. Não publique, abra PR ou integre sem
-  instrução explícita do PM. A futura CI não existe ainda e não é gate local
-  deste bootstrap.
+- QA segue a skill local `.opencode/skills/zelo-pr/SKILL.md` para revisão,
+  parecer, PR e integração. A CI de regressão não existe ainda e não é gate
+  local deste bootstrap.
 - Provas de morte de processo/reboot do PIN são necessárias antes de liberar
   essa capacidade; checks remotos aplicáveis futuros devem fazê-las em AVD
   descartável API 35. QA local faz apenas análise de diff/código/aceite: não há

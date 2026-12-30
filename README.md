@@ -10,11 +10,14 @@ considerada entregue. Requisitos, sequência e aceite estão em
 [docs/PLANO.md](docs/PLANO.md); arquitetura e limites em
 [docs/DESIGN.md](docs/DESIGN.md); processo de contribuição em
 [docs/FLUXO.md](docs/FLUXO.md).
+O procedimento de PR e integração exclusivo do QA está em
+[.opencode/skills/zelo-pr/SKILL.md](.opencode/skills/zelo-pr/SKILL.md).
 
 Alvo inicial: Android 15 (API 35), `minSdk` 35, e somente API 35 homologada.
 Não há CI implantada nem obrigação de executar build, testes, lint ou emulador
 localmente. Provas comportamentais executáveis devem ocorrer em checks remotos
-aplicáveis da futura CI GitHub, em AVD descartável API 35. Nunca execute
+aplicáveis da futura CI GitHub, em AVD descartável API 35. O status obrigatório
+`Zelo QA` já é real; CI Android/API 35 ainda não está implantada. Nunca execute
 chamadas reais de emergência nem use aparelho pessoal para provas de gestão.
 
 Licença: GPL-3.0-or-later.
