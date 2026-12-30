@@ -55,6 +55,14 @@ recuperar perfil e testar saída documentada (F4/F6).
 
 - KISS: solução simples, APIs oficiais, mudanças pequenas; evitar abstrações e
   dependências especulativas.
+- **Papéis e delegação:** PM coordena dependências, escopo, aceite e delegação.
+  Dev1 cuida de UI/Compose; Dev2, integração, recuperação e E2E; Dev3,
+  Device Owner e políticas; Dev4, perfil, PIN e manutenção, conforme o plano.
+  Dev1–Dev4 são especialidades, não etapas sequenciais: PM delega cada task
+  conforme seu escopo e dependências.
+- QA é independente de implementação: revisa a entrega por SHA e aceite sem
+  executar testes localmente, conduz o PR e só integra após checks remotos
+  aplicáveis verdes. Não integrar neste bootstrap sem instrução do PM.
 - Código, manifest, configuração, testes e histórico são fonte da verdade.
   Quando divergirem do aceite ou faltar evidência, documente a lacuna e consulte
   PM; não invente comportamento nem reduza aceite para passar.
