@@ -1,0 +1,67 @@
+package org.zelo.app
+
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+
+/**
+ * Small boundary around package discovery and native intents. Callers can
+ * handle absent apps/handlers without replacing or impersonating native apps.
+ */
+class InstalledApps(private val context: Context) {
+    private val packageManager: PackageManager
+        get() = context.packageManager
+
+    fun launchableApps(): List<InstalledApp> =
+        packageManager.queryIntentActivities(
+            Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER),
+            PackageManager.MATCH_ALL,
+        ).mapNotNull { resolved ->
+            val activity = resolved.activityInfo ?: return@mapNotNull null
+            InstalledApp(
+                packageName = activity.packageName,
+                activityName = activity.name,
+                label = resolved.loadLabel(packageManager).toString(),
+            )
+        }.distinctBy { it.packageName to it.activityName }
+            .sortedBy(String.CASE_INSENSITIVE_ORDER) { it.label }
+
+    fun launch(app: InstalledApp): LaunchResult {
+        val intent = packageManager.getLaunchIntentForPackage(app.packageName)
+            ?: return LaunchResult.Unavailable
+        return start(intent)
+    }
+
+    /** Opens the system dialer with a number entered, never places a call. */
+    fun openDialer(number: String? = null): LaunchResult {
+        val intent = Intent(Intent.ACTION_DIAL)
+        if (!number.isNullOrBlank()) intent.data = Uri.fromParts("tel", number, null)
+        return start(intent)
+    }
+
+    /** Opens a native camera UI; permission and capture remain with that app. */
+    fun openCamera(): LaunchResult = start(Intent("android.media.action.IMAGE_CAPTURE"))
+
+    private fun start(intent: Intent): LaunchResult = try {
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        context.startActivity(intent)
+        LaunchResult.Started
+    } catch (_: ActivityNotFoundException) {
+        LaunchResult.Unavailable
+    } catch (_: SecurityException) {
+        LaunchResult.Unavailable
+    }
+}
+
+data class InstalledApp(
+    val packageName: String,
+    val activityName: String,
+    val label: String,
+)
+
+sealed interface LaunchResult {
+    data object Started : LaunchResult
+    data object Unavailable : LaunchResult
+}
