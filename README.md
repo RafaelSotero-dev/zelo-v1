@@ -21,3 +21,9 @@ aplicáveis da futura CI GitHub, em AVD descartável API 35. O status obrigatór
 chamadas reais de emergência nem use aparelho pessoal para provas de gestão.
 
 Licença: GPL-3.0-or-later.
+
+## Prévia Android
+
+O módulo `:app` contém uma prévia visual Compose simples, sem privilégios ou
+ações de proteção/telefonia. Requer JDK 17 e Android SDK Platform 35. Para
+gerar o APK debug: `./gradlew :app:assembleDebug`.
