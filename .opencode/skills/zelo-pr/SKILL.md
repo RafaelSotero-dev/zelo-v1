@@ -49,11 +49,14 @@ criado por QA no commit exato, nunca em HEAD diferente. Em caso de FAIL, publica
 `failure` somente no SHA revisado se o contrato da task exigir, e parar. Não
 usar status success para liberar um SHA novo.
 
-Encontrar PR existente com `gh pr list` filtrando
-`head=RafaelSotero-dev:task/<ID>` e `base=main`; se não houver, abrir por
-`gh pr create` no repo exato, sem duplicar PR. Título e descrição devem informar
-task, base, SHA, escopo e evidências de QA. Se PR existente apontar outra
-cabeça/base ou tiver alterações fora do SHA aprovado, parar e reportar.
+Encontrar PR existente com `gh pr list --head task/<ID> --base main --repo
+RafaelSotero-dev/zelo-v1`. Esse filtro recebe o nome da branch, sem
+`owner:branch`. Se não houver, abrir por `gh pr create` no repo exato, sem
+duplicar PR. Validar no PR que repo de origem é `RafaelSotero-dev/zelo-v1`
+(não fork), repo destino é esse mesmo, head branch é `task/<ID>`, base é
+`main` e head SHA é exatamente o aprovado/publicado. Listagem/resultado
+ambíguo, fork, outro repo, branch, base ou SHA exige parar e reportar. Título
+e descrição devem informar task, base, SHA, escopo e evidências de QA.
 
 ## Checks, revalidação e merge
 
@@ -71,9 +74,11 @@ aplicáveis verdes e conversas/estado do PR sem bloqueios. Se o SHA mudou ou
 main avançou e invalida atualidade, parar; nunca atualizar a branch ou aprovar
 novo SHA sem nova revisão completa.
 
-Somente QA faz merge pelo GitHub, respeitando proteção e método permitido, sem
-bypass. Nunca integrar diretamente/localmente. Confirmar no GitHub o merge
-concluído e SHA de merge; se a confirmação faltar, não limpar.
+Somente QA faz merge protegido pelo GitHub, sem admin override nem bypass,
+usando explicitamente `gh pr merge <numero> --repo RafaelSotero-dev/zelo-v1
+--match-head-commit <SHA-aprovado>` e o método permitido pela proteção. Nunca
+integrar diretamente/localmente. Confirmar no GitHub o merge concluído e SHA de
+merge; se a confirmação faltar, não limpar.
 
 ## Limpeza conservadora
 

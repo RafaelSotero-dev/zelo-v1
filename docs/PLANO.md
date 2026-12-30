@@ -33,7 +33,7 @@ local de executar testes, compilação, lint, emulador ou pipeline.
 
 | IDs legados | Destino |
 |---|---|
-| Z000 | Substituída por V1-001 (bootstrap documental); hooks, agentes e proteção de branch não são parte do produto nem gate deste repositório. |
+| Z000 | Substituída por V1-001 (bootstrap documental). A proteção real de `main` com PR obrigatório, inclusive para administradores, é pré-requisito para integração pelo QA, não gate de CI. Hooks e agentes legados não migram; gates antigos de CI ficam fora do escopo. |
 | Z002 | Substituída: não exigir execução local de pipeline/build/testes/lint/emulador. CI somente no GitHub, para prevenir regressão na API 35 quando houver código/testes; checks remotos aplicáveis podem carregar provas necessárias de comportamento. |
 | Z014 | Substituída pela decisão de plataforma: Android 15+, minSdk 35, única API homologada 35. Baseline API 31/35 e cobertura OEM legados fora de escopo. |
 | Z015 | Fora do escopo: agente de integração, skill e scripts específicos do clone anterior não migram. |
