@@ -7,5 +7,10 @@
     <string name="preview_messages">Mensagens</string>
     <string name="preview_camera">Câmera</string>
     <string name="preview_gallery">Galeria</string>
+    <string name="preview_whatsapp">WhatsApp</string>
+    <string name="preview_youtube">YouTube</string>
     <string name="preview_emergency">Emergência (prévia)</string>
+    <string name="home_admin">Administração</string>
+    <string name="home_clock">14:35</string>
+    <string name="home_day">segunda-feira</string>
 </resources>
