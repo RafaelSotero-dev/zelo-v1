@@ -14,19 +14,13 @@ class InstalledApps(private val context: Context) {
     private val packageManager: PackageManager
         get() = context.packageManager
 
-    fun launchableApps(): List<InstalledApp> =
+    fun launchableApps(): List<InstalledApp> = mapLaunchableActivities(
         packageManager.queryIntentActivities(
             Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER),
             PackageManager.MATCH_ALL,
-        ).mapNotNull { resolved ->
-            val activity = resolved.activityInfo ?: return@mapNotNull null
-            InstalledApp(
-                packageName = activity.packageName,
-                activityName = activity.name,
-                label = resolved.loadLabel(packageManager).toString(),
-            )
-        }.distinctBy { it.packageName to it.activityName }
-            .sortedBy(String.CASE_INSENSITIVE_ORDER) { it.label }
+        ),
+        packageManager,
+    )
 
     fun launch(app: InstalledApp): LaunchResult {
         val intent = packageManager.getLaunchIntentForPackage(app.packageName)
@@ -44,15 +38,38 @@ class InstalledApps(private val context: Context) {
     /** Opens a native camera UI; permission and capture remain with that app. */
     fun openCamera(): LaunchResult = start(Intent("android.media.action.IMAGE_CAPTURE"))
 
-    private fun start(intent: Intent): LaunchResult = try {
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        context.startActivity(intent)
-        LaunchResult.Started
-    } catch (_: ActivityNotFoundException) {
-        LaunchResult.Unavailable
-    } catch (_: SecurityException) {
-        LaunchResult.Unavailable
-    }
+    private fun start(intent: Intent): LaunchResult =
+        startExternalActivity(intent, context::startActivity)
+}
+
+internal fun mapLaunchableActivities(
+    resolvedActivities: List<android.content.pm.ResolveInfo>,
+    packageManager: PackageManager,
+): List<InstalledApp> = resolvedActivities.mapNotNull { resolved ->
+    val activity = resolved.activityInfo ?: return@mapNotNull null
+    InstalledApp(
+        packageName = activity.packageName,
+        activityName = activity.name,
+        label = resolved.loadLabel(packageManager).toString(),
+    )
+}.distinctBy { it.packageName to it.activityName }
+    .sortedBy { it.label.lowercase() }
+
+/**
+ * Shared result handling kept separate so error paths can be exercised without
+ * requiring an installed third-party app or starting a real external activity.
+ */
+internal fun startExternalActivity(
+    intent: Intent,
+    starter: (Intent) -> Unit,
+): LaunchResult = try {
+    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    starter(intent)
+    LaunchResult.Started
+} catch (_: ActivityNotFoundException) {
+    LaunchResult.Unavailable
+} catch (_: SecurityException) {
+    LaunchResult.Unavailable
 }
 
 data class InstalledApp(
