@@ -6,11 +6,15 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -39,7 +43,11 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+internal fun homeGridColumns(availableWidth: androidx.compose.ui.unit.Dp): Int =
+    if (availableWidth >= 420.dp) 2 else 1
+
 @Composable
+@OptIn(ExperimentalLayoutApi::class)
 private fun HomePreview() {
     MaterialTheme(
         colorScheme = MaterialTheme.colorScheme.copy(
@@ -81,11 +89,23 @@ private fun HomePreview() {
                         }
                         Text(stringResource(R.string.preview_notice), fontSize = 14.sp)
                     }
-                    listOf(
-                        R.string.preview_phone, R.string.preview_messages,
-                        R.string.preview_camera, R.string.preview_gallery,
-                        R.string.preview_whatsapp, R.string.preview_youtube,
-                    ).forEach { label -> HomeAppTile(label) }
+                    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                        val columns = homeGridColumns(maxWidth)
+                        val tileWidth =
+                            (maxWidth - if (columns == 2) 12.dp else 0.dp) / columns
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            maxItemsInEachRow = columns,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            listOf(
+                                R.string.preview_phone, R.string.preview_messages,
+                                R.string.preview_camera, R.string.preview_gallery,
+                                R.string.preview_whatsapp, R.string.preview_youtube,
+                            ).forEach { label -> HomeAppTile(label, tileWidth) }
+                        }
+                    }
                 }
                 Button(
                     onClick = {},
@@ -102,10 +122,10 @@ private fun HomePreview() {
 }
 
 @Composable
-private fun HomeAppTile(label: Int) {
+private fun HomeAppTile(label: Int, tileWidth: androidx.compose.ui.unit.Dp) {
     OutlinedButton(
         onClick = {},
-        modifier = Modifier.fillMaxWidth().heightIn(min = 104.dp),
+        modifier = Modifier.width(tileWidth).heightIn(min = 104.dp),
         shape = RoundedCornerShape(12.dp),
         contentPadding = PaddingValues(8.dp),
     ) {
