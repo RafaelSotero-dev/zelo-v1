@@ -23,8 +23,12 @@ class InstalledApps(private val context: Context) {
     )
 
     fun launch(app: InstalledApp): LaunchResult {
-        val intent = packageManager.getLaunchIntentForPackage(app.packageName)
-            ?: return LaunchResult.Unavailable
+        val intent = Intent(Intent.ACTION_MAIN)
+            .addCategory(Intent.CATEGORY_LAUNCHER)
+            .setClassName(app.packageName, app.activityName)
+        if (packageManager.resolveActivity(intent, PackageManager.MATCH_ALL) == null) {
+            return LaunchResult.Unavailable
+        }
         return start(intent)
     }
 
