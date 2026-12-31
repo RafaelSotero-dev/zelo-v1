@@ -23,8 +23,6 @@ class DeviceOwnerDiagnostics(context: Context) {
             packageName = appContext.packageName,
             isDeviceOwner = isDeviceOwner,
             isAdminActive = isAdminActive,
-            canRemoveActiveAdmin = devicePolicyManager.isAdminActive(admin) &&
-                !isDeviceOwner,
         )
     }
 
@@ -32,7 +30,5 @@ class DeviceOwnerDiagnostics(context: Context) {
         val packageName: String,
         val isDeviceOwner: Boolean,
         val isAdminActive: Boolean,
-        /** A Device Owner cannot be removed with remove-active-admin. */
-        val canRemoveActiveAdmin: Boolean,
     )
 }

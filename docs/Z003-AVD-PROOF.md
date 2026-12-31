@@ -92,7 +92,11 @@ o owner com sucesso.
 Isto prova propriedade no AVD e remoção de teste via shell, seguida de abertura
 da Activity. `DeviceOwnerDiagnostics.inspect()` compila, mas não há UI/teste
 que invoque o método e exiba seus campos; o estado acima foi verificado pelo
-`dpm list-owners`, não por leitura da API dentro do processo. Não foram
+`dpm list-owners`, não por leitura da API dentro do processo. A classe observa
+somente nome do pacote, estado de Device Owner e estado de administrador ativo;
+não infere se a remoção de administrador será permitida. `remove-active-admin`
+depende também de o APK ser `testOnly`, como demonstrado pela falha antes dessa
+configuração. Não foram
 ensaiados reboot, atualização, falha parcial ou remoção de Device Owner de um
 APK de produção. `remove-active-admin` só é permitido aqui porque o APK debug
 declara `testOnly`; o APK release não oferece saída/retirada de DO e não deve
