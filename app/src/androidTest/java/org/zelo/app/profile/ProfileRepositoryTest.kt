@@ -51,4 +51,23 @@ class ProfileRepositoryTest {
 
         assertEquals(valid, repository.load())
     }
+
+    @Test
+    fun coercedVersionAndAppIdsTypesAreRejectedAfterRestart() {
+        val file = context.filesDir.resolve("profile.json")
+        val invalidDocuments = listOf(
+            """{"version":"1","appIds":["phone"],"iconSizeDp":64,"contacts":[],"emergencyNumbers":{}}""",
+            """{"version":1,"appIds":[7],"iconSizeDp":64,"contacts":[],"emergencyNumbers":{}}""",
+        )
+
+        invalidDocuments.forEachIndexed { index, document ->
+            file.writeText(document)
+
+            val firstLoad = ProfileRepository(context).load()
+            assertEquals("invalid document $index must fall back", Profile(), firstLoad)
+            assertEquals("repaired document $index must survive restart", Profile(),
+                ProfileRepository(context).load())
+            assertTrue(File(context.filesDir, "profile.json.corrupt").exists())
+        }
+    }
 }

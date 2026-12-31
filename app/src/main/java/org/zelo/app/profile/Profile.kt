@@ -130,6 +130,8 @@ private fun encode(profile: Profile): String = JSONObject().apply {
 private fun decode(json: String): Profile {
     try {
         val root = JSONObject(json)
+        val version = root.strictInt("version")
+        val appIds = root.strictStringArray("appIds")
         val categoryObject = root.getJSONObject("emergencyNumbers")
         val emergency = mutableMapOf<EmergencyCategory, String>()
         val keys = categoryObject.keys()
@@ -140,13 +142,13 @@ private fun decode(json: String): Profile {
             } catch (_: IllegalArgumentException) {
                 throw InvalidProfileException("Unknown emergency category")
             }
-            emergency[category] = categoryObject.getString(key)
+            emergency[category] = categoryObject.strictString(key)
         }
         val candidate = Profile(
-            version = root.getInt("version"),
-            appIds = root.getJSONArray("appIds").strings(),
-            iconSizeDp = root.getInt("iconSizeDp"),
-            contacts = root.getJSONArray("contacts").strings(),
+            version = version,
+            appIds = appIds,
+            iconSizeDp = root.strictInt("iconSizeDp"),
+            contacts = root.strictStringArray("contacts"),
             emergencyNumbers = emergency,
         )
         return validate(candidate)
@@ -157,6 +159,27 @@ private fun decode(json: String): Profile {
     }
 }
 
-private fun JSONArray.strings(): List<String> = List(length()) { index ->
-    getString(index)
+private fun JSONObject.strictInt(key: String): Int {
+    val value = get(key)
+    if (value !is Int && value !is Long) throw InvalidProfileException("Invalid $key type")
+    val longValue = (value as Number).toLong()
+    if (longValue < Int.MIN_VALUE || longValue > Int.MAX_VALUE) {
+        throw InvalidProfileException("Invalid $key value")
+    }
+    return longValue.toInt()
+}
+
+private fun JSONObject.strictString(key: String): String {
+    val value = get(key)
+    if (value !is String) throw InvalidProfileException("Invalid $key type")
+    return value
+}
+
+private fun JSONObject.strictStringArray(key: String): List<String> {
+    val array = getJSONArray(key)
+    return List(array.length()) { index ->
+        val value = array.get(index)
+        if (value !is String) throw InvalidProfileException("Invalid $key item type")
+        value
+    }
 }
