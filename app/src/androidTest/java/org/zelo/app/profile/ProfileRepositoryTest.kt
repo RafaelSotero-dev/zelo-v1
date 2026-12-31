@@ -3,6 +3,7 @@ package org.zelo.app.profile
 import androidx.test.core.app.ApplicationProvider
 import android.content.Context
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -27,6 +28,38 @@ class ProfileRepositoryTest {
         ProfileRepository(context).save(profile)
 
         assertEquals(profile, ProfileRepository(context).load())
+    }
+
+    fun profileSurvivesActualAppProcessRestart() {
+        val args = InstrumentationRegistry.getArguments()
+        when (args.getString("profileProcessPhase")) {
+            "write" -> {
+                val profile = Profile(
+                    appIds = listOf("test.camera", "test.phone", "test.gallery"),
+                    iconSizeDp = 112,
+                    contacts = listOf("test-contact"),
+                    emergencyNumbers = mapOf(EmergencyCategory.FIRE to "test-number"),
+                )
+                ProfileRepository(context).save(profile)
+                assertEquals(profile, ProfileRepository(context).load())
+            }
+            "verify" -> {
+                val expected = Profile(
+                    appIds = listOf("test.camera", "test.phone", "test.gallery"),
+                    iconSizeDp = 112,
+                    contacts = listOf("test-contact"),
+                    emergencyNumbers = mapOf(EmergencyCategory.FIRE to "test-number"),
+                )
+                assertEquals(expected, ProfileRepository(context).load())
+            }
+            else -> throw AssertionError("Missing profileProcessPhase instrumentation argument")
+        }
+    }
+
+    @Test
+    fun processRestartPersistencePhase() {
+        val phase = InstrumentationRegistry.getArguments().getString("profileProcessPhase")
+        if (phase != null) profileSurvivesActualAppProcessRestart()
     }
 
     @Test
