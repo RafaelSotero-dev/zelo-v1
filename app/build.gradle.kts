@@ -15,6 +15,16 @@ android {
         versionCode = 1
         versionName = "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        manifestPlaceholders["testOnly"] = "false"
+    }
+
+    buildTypes {
+        debug {
+            manifestPlaceholders["testOnly"] = "true"
+        }
+        release {
+            manifestPlaceholders["testOnly"] = "false"
+        }
     }
 
     compileOptions {
